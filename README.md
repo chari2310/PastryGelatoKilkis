@@ -9,7 +9,7 @@
 
 ## Τοπική προεπισκόπηση
 
-Από τον βασικό φάκελο του repo:
+Από τον βασικό φάκελο του repo, τρέξε πρώτα `node scripts/prepare.mjs` (Node.js 18+). Ανασυνθέτει το βίντεο 4K από τα δύο τμήματα στο `media-source/` χωρίς επανακωδικοποίηση και ελέγχει το SHA-256. Δεν χρειάζεται npm install. Έπειτα:
 
 ```sh
 python -m http.server 8000 --directory dist
@@ -17,4 +17,4 @@ python -m http.server 8000 --directory dist
 
 Άνοιξε το http://localhost:8000/. Εναλλακτικά, άνοιξε το `dist/index.html` με το Live Server του VS Code.
 
-Για φιλοξενία ως στατικό site, ο φάκελος δημοσίευσης είναι ο `dist/` (βλ. `vercel.json`). Το ανέβασμα στο GitHub δεν ενεργοποιεί αυτόματα δημοσίευση στο υπάρχον URL.
+Στο Vercel η ανασύνθεση έχει ήδη οριστεί ως build command. Σε άλλη στατική φιλοξενία εκτέλεσε `node scripts/prepare.mjs` και δημοσίευσε τον `dist/`. Το ανέβασμα στο GitHub δεν ενεργοποιεί αυτόματα δημοσίευση στο υπάρχον URL.

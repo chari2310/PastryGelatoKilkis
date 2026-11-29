@@ -1,0 +1,12 @@
+/* Full first viewport; preserve the original copy and navigation. */
+.hero{height:calc(100svh - 96px);min-height:0;max-height:none;background:#241b16}
+.hero .hero-video{object-fit:contain;object-position:center;background:#241b16}
+@media(max-width:640px){
+ .hero{height:calc(100svh - 78px);min-height:650px;max-height:none}
+ .hero .hero-video{height:58%;object-fit:contain;object-position:center;background:#241b16}
+ .hero-shade{background:linear-gradient(0deg,#241b16 0%,#241b16 34%,transparent 65%)}
+ .hero-content{bottom:100px;padding:0 24px;width:100%}
+ .hero h1{font-size:clamp(2.65rem,11vw,3.6rem)}
+ .hero-description{margin:14px 0 22px;font-size:.9rem}
+ .hero-bottom{bottom:18px;flex-wrap:wrap;gap:10px}
+}

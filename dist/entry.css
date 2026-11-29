@@ -1,0 +1,60 @@
+.entry-picture,.entry-edge,.entry-film,.entry-hint{display:none}
+#entry-track:not(.phone-entry) .hero#home .hero-video{visibility:visible;opacity:1}
+#entry-track:not(.phone-entry) .entry-actions{margin-top:1.5rem}
+
+.phone-entry{--pin:68px;--visible:100vh;--film-height:100vh;--under:0px}
+@supports(height:100lvh){.phone-entry.scrolling{--film-height:100lvh;--under:max(0px,calc(100lvh - var(--visible)))}}
+.phone-entry .hero#home{--door:url("assets/entry/door.webp");height:calc(var(--visible) - var(--pin));min-height:0;background:#635c54;isolation:isolate}
+.phone-entry.retina-entry .hero#home{--door:url("assets/entry/door-retina.webp")}
+/* The poster, sprite path and UHD path share ONE undistorted 3:4 aperture.
+   Only the soft colour outside the film is allowed to stretch. */
+.phone-entry .entry-picture{display:block;position:absolute;inset:0;pointer-events:none;background:var(--door) center top/contain no-repeat}
+.phone-entry .entry-edge{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:var(--door) center/cover;filter:blur(12px);transform:scale(1.04)}
+.phone-entry.scrolling{height:calc(215vh - var(--pin));height:calc(215svh - var(--pin))}
+.phone-entry.scrolling .hero#home{position:sticky;top:var(--pin);height:calc(var(--film-height) - var(--pin))}
+.phone-entry .hero#home .hero-video{display:none!important}
+.phone-entry.scrolling .entry-film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top;pointer-events:none}
+.phone-entry .entry-film[hidden],.phone-entry[data-door] .entry-film{visibility:hidden}
+/* Soft veil on the balcony and fascia, not on the title or awnings. */
+.phone-entry .hero#home::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:18.8%;height:min(18.8%,25.07vw);pointer-events:none;background:rgba(29,28,27,.13);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 0%,#000 82%,transparent);mask-image:linear-gradient(#000 0%,#000 82%,transparent)}
+.phone-entry .hero#home::before,.phone-entry .hero#home::after,.phone-entry .hero#home .hero-shade{opacity:var(--entry-copy,1)}
+.phone-entry .hero#home .hero-shade{pointer-events:none;background:linear-gradient(180deg,rgba(20,18,17,.26),rgba(20,18,17,.25) 16%,transparent 24%,transparent 69%,rgba(26,21,18,.38))}
+.phone-entry .hero#home::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:calc((var(--visible) - var(--pin)) * .2 + var(--under));pointer-events:none;background:linear-gradient(transparent,rgba(27,20,17,.58));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(transparent,#000 62%);mask-image:linear-gradient(transparent,#000 62%)}
+.phone-entry .hero#home .hero-content{position:absolute;inset:0;width:auto;padding:0;display:block;text-align:center;pointer-events:none;opacity:var(--entry-copy,1)}
+/* The grey fascia occupies y=8–18% of the 3:4 opening frame. */
+.phone-entry .entry-title{position:absolute;top:12.7%;top:min(12.7%,16.93vw);left:3%;right:3%;transform:translateY(-50%);text-shadow:0 1px 6px #29221eab}
+.phone-entry .hero#home .eyebrow{margin:0 0 .16rem;line-height:1.15;font-size:clamp(.75rem,3.1vw,.9rem);font-weight:700;letter-spacing:.17em;color:#ffdc80}
+.phone-entry .hero#home h1{margin:0;font-size:clamp(1.65rem,8.35vw,2.48rem);line-height:1.06;color:#fff;letter-spacing:-.035em;text-shadow:inherit}
+html:lang(en) .phone-entry .hero#home h1{font-size:clamp(1.4rem,6.75vw,2.2rem)}
+.phone-entry .entry-title br{display:none}
+.phone-entry .entry-actions{position:absolute;bottom:calc(var(--under) + env(safe-area-inset-bottom,0px) + clamp(3.9rem,8vh,5rem));left:4%;right:4%;display:grid;justify-items:center;gap:.5rem}
+.phone-entry .hero#home .entry-actions .button{margin:0;pointer-events:auto;min-height:46px;padding:.65rem 1.45rem}
+.phone-entry.scrolling .entry-hint{display:block;font-size:.875rem;line-height:1.35;color:white;text-shadow:0 1px 4px #201710,0 0 12px #201710}
+.phone-entry .hero#home .hero-bottom{bottom:calc(var(--under) + env(safe-area-inset-bottom,0px) + .6rem);align-items:end;opacity:var(--entry-copy,1)}
+.phone-entry .hero-bottom>span{max-width:none}
+.phone-entry .hero-content[data-faded] .entry-actions .button{pointer-events:none}
+.phone-entry .hero#home .hero-bottom a{display:none}
+#products:focus{outline:none}
+@media (orientation:landscape) and (max-height:540px){
+ .phone-entry .entry-title{top:12.7%}
+ .phone-entry .hero#home h1{font-size:clamp(1.55rem,6.6vh,2.15rem)}
+ .phone-entry .entry-actions{bottom:calc(var(--under) + max(.85rem,env(safe-area-inset-bottom)));gap:.3rem}
+ .phone-entry .hero-bottom{display:none}
+}
+
+/* Match the media window to the source, not a fixed portrait crop. */
+.product-card .product-details{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.product-card .product-details img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;background:none}
+.product-card .product-details h3{overflow-wrap:anywhere}
+.product-dialog #productImage{display:block;width:auto;height:auto;max-width:100%;max-height:38vh;max-height:38svh;margin-inline:auto;object-fit:contain}
+
+.product-options .candle-picker{margin:0;padding:16px;border:1px solid #dfcebc;border-radius:14px;background:#fffaf3;min-width:0}
+.candle-picker legend{padding:0 .4rem;font:bold 1.2rem Georgia,serif}
+.product-options .candle-rate{margin:0 0 12px;font-size:.95rem;color:#654c39}
+.candle-picker .candle-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;margin:8px 0 12px}
+.product-options .candle-picker label{font-size:.95rem;line-height:1.3;gap:6px}
+.candle-picker select{min-height:46px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23523b2b' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px auto no-repeat!important;padding:10px 25px 10px 9px!important}
+.candle-picker select:disabled{opacity:.55}
+.candle-picker .candle-more{min-height:44px;text-align:left;color:#633f23;text-decoration:underline;text-underline-offset:.18em;font-weight:700}
+.candle-picker .candle-total{margin:8px 0 0;padding-top:10px;border-top:1px solid #dfcebc;font-weight:bold}
+@media(max-width:350px){.candle-picker .candle-row{grid-template-columns:1fr}}
