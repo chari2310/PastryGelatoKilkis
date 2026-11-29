@@ -178,8 +178,53 @@
       }
       start('hd');
     }
-    choose();
-    return {at(frame){wanted=frame;seek();return !!media && !layer.hidden;},dispose(){live=false;release();layer.remove();}};
+    // Keep HDR in the native compositor: copying HLG into an sRGB canvas
+    // would change its colours. The fragments contain untouched HEVC packets.
+    const original=document.createElement('video'),abort=new AbortController();
+    let objectURL='',masterReady=false,masterSent=-1,masterTimer=0,masterOrigin=0,backupStarted=false;
+    original.className='entry-master';original.hidden=true;original.muted=true;
+    original.defaultMuted=true;original.playsInline=true;original.controls=false;
+    original.disablePictureInPicture=true;original.setAttribute('aria-hidden','true');
+    function dropMaster(){
+      clearTimeout(masterTimer);abort.abort();masterReady=false;
+      original.onerror=original.onseeked=original.onloadeddata=null;
+      original.remove();if(objectURL){original.removeAttribute('src');original.load();URL.revokeObjectURL(objectURL);objectURL='';}
+      if(live && !backupStarted){backupStarted=true;choose();}
+    }
+    function steer(){
+      if(!masterReady||original.seeking||masterSent===wanted)return;
+      masterSent=wanted;
+      const time=masterOrigin+(wanted+.05)/24;
+      if(Math.abs(original.currentTime-time)<1/48)return;
+      try{original.currentTime=time;}catch{dropMaster();wake();return;}
+      clearTimeout(masterTimer);masterTimer=setTimeout(()=>{dropMaster();wake();},1200);
+    }
+    async function openOriginal(){
+      if(!original.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"')){dropMaster();return;}
+      masterTimer=setTimeout(dropMaster,14000);
+      try{
+        const names=['init.mp4',...Array.from({length:6},(_,i)=>'scene-'+i+'.m4s')];
+        const parts=await Promise.all(names.map(async name=>{
+          const r=await fetch('assets/entry/master/'+name,{signal:abort.signal});
+          if(!r.ok)throw Error('master fragment');return r.blob();
+        }));
+        if(!live||abort.signal.aborted)return;
+        objectURL=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+        layer.after(original);
+        original.onerror=()=>{dropMaster();wake();};
+        original.onloadeddata=()=>{
+          clearTimeout(masterTimer);
+          masterOrigin=Math.max(original.seekable.length?original.seekable.start(0):0,
+            Number.isFinite(original.duration)?Math.min(.167,Math.max(0,original.duration-121/24)):0);
+          masterReady=true;
+          original.onseeked=()=>{clearTimeout(masterTimer);original.hidden=false;steer();wake();};
+          steer();if(!original.seeking)original.hidden=false;wake();
+        };
+        original.src=objectURL;original.load();
+      }catch{dropMaster();}
+    }
+    openOriginal();
+    return {at(frame){wanted=frame;steer();if(masterReady&&!original.hidden)return true;seek();return !!media && !layer.hidden;},dispose(){live=false;dropMaster();release();layer.remove();}};
   }
   phone.addListener(setup); reduced.addListener(setup); setup();
 })();

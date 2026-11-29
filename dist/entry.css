@@ -19,7 +19,10 @@
 .phone-entry .hero#home::before{content:none}
 .phone-entry .hero#home::after{content:none;display:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 /* Only colour for text contrast. The paving joints stay in focus. */
-.phone-entry .hero#home .hero-shade{inset:auto 0 0;height:calc(var(--shot-height)*.35);pointer-events:none;opacity:var(--entry-copy,1);background:linear-gradient(0deg,rgba(28,18,12,.69),rgba(28,18,12,.42) 50%,rgba(28,18,12,.16) 81%,transparent)}
+.phone-entry .hero#home .hero-shade{display:none}
+.phone-entry .entry-master{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:none}
+.entry-master[hidden]{display:none!important}
+.entry-master::-webkit-media-controls,.entry-master::-webkit-media-controls-start-playback-button{display:none!important}
 .phone-entry .hero#home .hero-content{position:absolute;inset:auto auto max(.6rem,env(safe-area-inset-bottom,0px)) max(4vw,env(safe-area-inset-left,0px));width:64%;padding:0;display:grid;justify-items:start;gap:clamp(4px,1vw,6px);text-align:left;pointer-events:none;opacity:var(--entry-copy,1);text-shadow:0 1px 4px #221b17b8}
 .phone-entry .brand-desktop{display:none}
 .phone-entry .hero#home .eyebrow{margin:0 0 .2rem;font-size:clamp(.65rem,2.7vw,.83rem);line-height:1.1;letter-spacing:.12em;font-weight:700;color:#ffe7a8;text-transform:uppercase}
