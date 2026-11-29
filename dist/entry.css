@@ -1,4 +1,4 @@
-.entry-picture,.entry-film,.entry-hint,.brand-phone{display:none}
+.entry-picture,.entry-film,.entry-hint,.entry-signboard{display:none}
 #entry-track:not(.phone-entry) .hero#home .hero-video{visibility:visible;opacity:1}
 #entry-track:not(.phone-entry) .entry-actions{margin-top:1.5rem}
 
@@ -21,7 +21,7 @@
 /* Only colour for text contrast. The paving joints stay in focus. */
 .phone-entry .hero#home .hero-shade{inset:auto 0 0;height:calc(var(--shot-height)*.35);pointer-events:none;opacity:var(--entry-copy,1);background:linear-gradient(0deg,rgba(28,18,12,.69),rgba(28,18,12,.42) 50%,rgba(28,18,12,.16) 81%,transparent)}
 .phone-entry .hero#home .hero-content{position:absolute;inset:auto auto max(.6rem,env(safe-area-inset-bottom,0px)) max(4vw,env(safe-area-inset-left,0px));width:64%;padding:0;display:grid;justify-items:start;gap:clamp(4px,1vw,6px);text-align:left;pointer-events:none;opacity:var(--entry-copy,1);text-shadow:0 1px 4px #221b17b8}
-.phone-entry .brand-phone{display:inline}.phone-entry .brand-desktop{display:none}
+.phone-entry .brand-desktop{display:none}
 .phone-entry .hero#home .eyebrow{margin:0 0 .2rem;font-size:clamp(.65rem,2.7vw,.83rem);line-height:1.1;letter-spacing:.12em;font-weight:700;color:#ffe7a8;text-transform:uppercase}
 .phone-entry .hero#home h1{margin:0;font-size:clamp(1.5rem,7.35vw,2.3rem);line-height:.99;color:white;letter-spacing:-.035em;text-shadow:inherit}
 .phone-entry .entry-title br{display:initial}
@@ -46,6 +46,28 @@
  .phone-entry .hero#home .hero-bottom{display:none}
 }
 
+/* The shop sign, pavement lettering and scroll cue follow separate landmarks. */
+.phone-entry .entry-signboard{display:grid;place-content:center;justify-items:center;gap:clamp(5px,1.2vh,11px);position:absolute;z-index:2;inset:0 4% auto;height:max(72px,calc(var(--stage) - var(--shot-height)*.815));color:white;text-align:center;opacity:var(--entry-copy,1);text-shadow:0 1px 5px #261e18;pointer-events:none}
+.phone-entry .entry-name{margin:0;color:#ffe3a0;font-size:clamp(.94rem,4.1vw,1.22rem);font-weight:700;line-height:1.1;letter-spacing:.14em}
+.phone-entry .entry-locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(87vw,27rem);font-size:clamp(.76rem,3.15vw,.94rem);line-height:1.25}
+.entry-locations>div{display:grid;padding-inline:.3rem}
+.entry-locations>div+div{border-left:1px solid #ffdc809c}
+.phone-entry .hero#home .hero-bottom{display:none}
+.phone-entry.scrolling .entry-hint{position:absolute;z-index:2;inset:auto 3% max(5px,env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:1px;text-align:center;pointer-events:none;opacity:var(--entry-copy,1)}
+.entry-hint i{width:9px;height:9px;border:solid #ffe39a;border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){.phone-entry.scrolling .entry-hint i{animation:entry-nudge 1.65s ease-in-out infinite}}
+@keyframes entry-nudge{0%,100%{transform:translateY(-2px) rotate(45deg)}50%{transform:translateY(1px) rotate(45deg)}}
+@media(orientation:portrait){
+ .phone-entry .hero#home .hero-content{top:calc(100% - var(--shot-height)*.331);bottom:auto;width:92%;gap:clamp(3px,1.2vw,6px)}
+ .phone-entry .hero#home h1{font-size:clamp(1.65rem,8.7vw,2.8rem);line-height:.98}
+ .phone-entry .hero#home .entry-actions .button{font-size:clamp(.94rem,3.95vw,1.12rem);min-height:clamp(44px,11.85vw,52px);padding:.45rem 1.06rem}
+}
+@media(orientation:portrait) and (max-aspect-ratio:3/5){.phone-entry .entry-locations{line-height:1.35}}
+@media(orientation:landscape) and (max-height:540px){
+ .phone-entry .entry-signboard{inset:7px auto auto 2%;width:39%;height:auto}
+ .phone-entry .entry-locations{width:100%;font-size:.73rem}
+ .phone-entry .entry-name{font-size:.85rem}
+}
 /* Match the media window to the source, not a fixed portrait crop. */
 .product-card .product-details{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
 .product-card .product-details img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;background:none}
