@@ -10,6 +10,7 @@
     track.className = phone.matches ? 'phone-entry' : '';
     track.removeAttribute('data-door');
     track.style.removeProperty('--entry-copy');
+    track.style.removeProperty('--entry-scale');
     if (!phone.matches) {
       video.muted = true; video.src = 'assets/hero-desktop-nov17.mp4';
       const play = () => video.play().catch(() => {});
@@ -20,23 +21,24 @@
     const viewport = window.visualViewport;
     const content = hero.querySelector('.hero-content');
     const discover = document.getElementById('discoverProducts');
-    let edge;
+    const sideways=matchMedia('(orientation:landscape) and (max-height:540px)');
     function measure() {
       if (viewport && viewport.scale !== 1) return;
-      track.style.setProperty('--visible',(viewport ? viewport.height : innerHeight)+'px');
+      const visible=viewport ? viewport.height : innerHeight;
+      track.style.setProperty('--visible',visible+'px');
       track.style.setProperty('--pin',header.offsetHeight+'px');
-      edge?.resize();
+      const w=hero.clientWidth;
+      if(w)track.style.setProperty('--source-height',(w*4/3)+'px');
     }
     measure();
     const connection = navigator.connection || {};
     const lite = connection.saveData || /(^|-)2g|3g/.test(connection.effectiveType || '') ||
       (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
     if(!lite)track.classList.add('retina-entry');
-    edge=edgeColours(hero,lite);
     const ctx = canvas.getContext('2d');
     if (!ctx || reduced.matches) {
       window.addEventListener('resize',measure); viewport?.addEventListener('resize',measure);
-      stop=()=>{edge.dispose();window.removeEventListener('resize',measure);viewport?.removeEventListener('resize',measure)};
+      stop=()=>{window.removeEventListener('resize',measure);viewport?.removeEventListener('resize',measure)};
       return;
     }
     track.classList.add('scrolling');
@@ -44,7 +46,7 @@
     canvas.width = width; canvas.height = height;
     const sheets = new Map(), bad = new Set();
     let requested = 0, drawn = -1, direction = 1, pending = 0, raf = 0, active = true;
-    const detail = lite ? null : detailFilm(hero,canvas,queue,edge.frame);
+    const detail = lite ? null : detailFilm(hero,canvas,queue);
     function queue() { if (active && !raf) raf = requestAnimationFrame(paint); }
     function fetchSheet(i) {
       if (i < 0 || i > Math.floor(last/6) || sheets.has(i) || bad.has(i) || pending >= 2) return;
@@ -54,17 +56,32 @@
       img.onerror = () => { bad.add(i); sheets.delete(i); pending--; queue(); };
       img.src='assets/entry/'+(lite?'lite':'full')+'-'+String(i).padStart(2,'0')+'.webp';
     }
+    let pose=-1,prevScale=-1;
+    function compose() {
+      const r=track.getBoundingClientRect(), pin=header.offsetHeight;
+      if (r.bottom<0 || r.top>innerHeight) return null;
+      const stageH=hero.offsetHeight, w=hero.clientWidth;
+      const coverScale=w && !sideways.matches ? Math.max(1,stageH/(w*4/3)) : 1;
+      const p=Math.min(1,Math.max(0,(pin-r.top)/Math.max(1,track.offsetHeight-stageH)));
+      const enter=Math.min(1,p/.30), ease=enter*enter*(3-2*enter);
+      const scale=1+(coverScale-1)*ease;
+      if(scale!==prevScale){track.style.setProperty('--entry-scale',String(scale));prevScale=scale;}
+      if(p===pose)return p;
+      pose=p;
+      const gone=p>=.12;
+      track.style.setProperty('--entry-copy',String(Math.max(0,1-p/.12)));
+      content.toggleAttribute('data-faded',gone);
+      content.inert=gone;
+      track.toggleAttribute('data-door',Math.round(p*last)===0);
+      return p;
+    }
+    function onScroll(){compose();queue();}
     function paint() {
       raf=0;
-      const r=track.getBoundingClientRect(), pin=header.offsetHeight;
-      if (r.bottom<0 || r.top>innerHeight) return;
-      const p=Math.min(1,Math.max(0,(pin-r.top)/Math.max(1,track.offsetHeight-hero.offsetHeight)));
+      const p=compose();
+      if(p===null)return;
       const target=Math.round(p*last), group=Math.floor(target/6);
       direction=Math.sign(target-requested)||direction; requested=target;
-      track.style.setProperty('--entry-copy',String(Math.max(0,1-p*3)));
-      content.toggleAttribute('data-faded',p>=1/3);
-      track.toggleAttribute('data-door',target===0);
-      if(target===0)edge.door();
       // Keep the sharp first still until the gesture actually advances.
       // Once a video frame is ready, don't also stream sprite sheets.
       if ((detail && detail.at(target)) || target===0) return;
@@ -72,10 +89,10 @@
       for (const [key,item] of sheets) if (item.ready && Math.abs(key-group)>2) sheets.delete(key);
       const item=sheets.get(group);
       if (item && item.ready && drawn!==target) {
-        const n=target%6;ctx.drawImage(item.img,(n%3)*width,Math.floor(n/3)*height,width,height,0,0,width,height);drawn=target;edge.frame(canvas);
+        const n=target%6;ctx.drawImage(item.img,(n%3)*width,Math.floor(n/3)*height,width,height,0,0,width,height);drawn=target;
       }
     }
-    function size() { measure(); queue(); }
+    function size() { measure(); onScroll(); }
     let ride=0, previousBehavior='';
     const root=document.documentElement, products=document.getElementById('products');
     function cancelRide(){
@@ -100,34 +117,14 @@
     const interrupts=['touchstart','wheel','keydown','pointerdown'];
     interrupts.forEach(name=>window.addEventListener(name,cancelRide,{passive:true}));
     discover.addEventListener('click',enterShop);
-    size(); window.addEventListener('scroll',queue,{passive:true}); window.addEventListener('resize',size);viewport?.addEventListener('resize',size);
-    stop=()=>{ active=false;detail?.dispose();edge.dispose();cancelRide();cancelAnimationFrame(raf);interrupts.forEach(name=>window.removeEventListener(name,cancelRide));discover.removeEventListener('click',enterShop);window.removeEventListener('scroll',queue);window.removeEventListener('resize',size);viewport?.removeEventListener('resize',size);content.removeAttribute('data-faded');sheets.clear();canvas.width=1; };
-  }
-  // The full picture sits above this tiny colour wash. Extend edge colours only
-  // into the unused space; do not zoom, mirror the shop, or decode a second film.
-  function edgeColours(hero,lite){
-    const rim=hero.querySelector('.entry-edge'),ctx=rim.getContext('2d');
-    const poster=new Image();let latest=null,tall=true;
-    function paint(){
-      const s=latest || poster, w=s.naturalWidth || s.width,h=s.naturalHeight || s.height;
-      if(!ctx || !w || !h)return;
-      const W=rim.width,H=rim.height;
-      if(tall)ctx.drawImage(s,0,h-2,w,2,0,0,W,H);
-      else{
-        ctx.drawImage(s,0,0,2,h,0,0,W/2,H);
-        ctx.drawImage(s,w-2,0,2,h,W/2,0,W/2,H);
-      }
-    }
-    function resize(){tall=hero.clientWidth*4/3<=hero.clientHeight;paint();}
-    poster.onload=()=>{if(!latest)paint();};
-    poster.src='assets/entry/'+(lite?'door.webp':'door-retina.webp');
-    resize();
-    return {resize,frame(s){if(!track.hasAttribute('data-door')){latest=s;paint();}},
-      door(){if(latest){latest=null;paint();}},dispose(){poster.onload=null;latest=null;}};
+    const observer=window.ResizeObserver && new ResizeObserver(size);
+    observer?.observe(hero);observer?.observe(header);
+    size(); window.addEventListener('scroll',onScroll,{passive:true}); window.addEventListener('resize',size);viewport?.addEventListener('resize',size);
+    stop=()=>{ active=false;observer?.disconnect();detail?.dispose();cancelRide();cancelAnimationFrame(raf);interrupts.forEach(name=>window.removeEventListener(name,cancelRide));discover.removeEventListener('click',enterShop);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',size);viewport?.removeEventListener('resize',size);content.removeAttribute('data-faded');content.inert=false;sheets.clear();canvas.width=1; };
   }
   // Decode one frame at a time into a canvas. No player or gesture-based
   // autoplay is involved. Coalesce rapid swipes to the newest wanted frame.
-  function detailFilm(hero,base,wake,onFrame) {
+  function detailFilm(hero,base,wake) {
     const layer=document.createElement('canvas');
     const context=layer.getContext('2d',{alpha:false});
     if(!context)return null;
@@ -153,7 +150,7 @@
       const pixelW=Math.round(pixelH*.75);
       if(layer.width!==pixelW || layer.height!==pixelH){layer.width=pixelW;layer.height=pixelH;}
       try{context.drawImage(media,0,0,pixelW,pixelH);}catch{fail();return;}
-      layer.hidden=false;shown=Math.round(media.currentTime*24);onFrame(layer);
+      layer.hidden=false;shown=Math.round(media.currentTime*24);
       if(sent>=0 && since){slow=performance.now()-since>220 ? slow+1 : 0;since=0;if(slow>=3){fail();return;}}
       if(wanted!==shown)seek();
       wake();
