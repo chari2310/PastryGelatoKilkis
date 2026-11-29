@@ -1,0 +1,48 @@
+name: Publish storefront demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Restore and verify original 4K media
+        run: node scripts/prepare.mjs
+      - name: Keep the Pages copy presentation-only
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path='dist/index.html', html=fs.readFileSync(path,'utf8');
+          const tag=/<form\b[^>]*\bid="orderDetails"[^>]*>/;
+          if (!tag.test(html) || !fs.readFileSync('dist/app.js','utf8').includes("$('checkoutButton').disabled = true")) throw new Error('Recheck the presentation-only checkout before publishing.');
+          const message='<p data-el="Παρουσίαση καταστήματος · Δεν αποστέλλονται παραγγελίες." data-en="Store demo · No orders are sent.">Παρουσίαση καταστήματος · Δεν αποστέλλονται παραγγελίες.</p>';
+          fs.writeFileSync(path,html.replace(tag,m=>message+m.replace('<form ','<form inert style="display:none!important" ')));
+          NODE
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
